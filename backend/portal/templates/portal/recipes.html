@@ -1,0 +1,489 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Recipes | Recipe Sharing Platform</title>
+
+    <!-- Bootstrap 5 -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Bootstrap Icons -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+        body {
+            margin: 0;
+            background-color: #f5f6f1;
+            font-family: Arial, sans-serif;
+            color: #2d3d32;
+        }
+
+        .navbar {
+            background-color: #315c45;
+            padding: 15px 25px;
+        }
+
+        .navbar-brand {
+            color: white;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .navbar-brand:hover {
+            color: #e2eadf;
+        }
+
+        .menu-button {
+            border: 1px solid white;
+            color: white;
+            font-size: 24px;
+            padding: 2px 12px;
+        }
+
+        .menu-button:hover {
+            background-color: #456f56;
+            color: white;
+        }
+
+        .dropdown-menu {
+            border: none;
+            border-radius: 8px;
+            padding: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .dropdown-item {
+            padding: 10px 15px;
+            border-radius: 5px;
+        }
+
+        .dropdown-item:hover {
+            background-color: #edf3ed;
+            color: #315c45;
+        }
+
+        .recipes-container {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 35px 25px;
+        }
+
+        .page-title {
+            color: #315c45;
+            font-size: 30px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .page-description {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background-color: white;
+            border: 1px solid #dce3da;
+            border-radius: 10px;
+            padding: 5px 15px;
+            margin-bottom: 30px;
+        }
+
+        .search-box i {
+            color: #64806b;
+            font-size: 20px;
+            margin-right: 10px;
+        }
+
+        .search-box input {
+            width: 100%;
+            border: none;
+            outline: none;
+            padding: 10px 0;
+            background: transparent;
+            font-size: 15px;
+        }
+
+        .recipe-card {
+            height: 100%;
+            background-color: white;
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+            transition: transform 0.2s;
+        }
+
+        .recipe-link {
+            display: block;
+            height: 100%;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .recipe-link:hover .recipe-card {
+            transform: translateY(-4px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px;
+        }
+
+        .profile-image {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e4ece3;
+        }
+
+        .username {
+            margin: 0;
+            color: #315c45;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .recipe-image {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .recipe-details {
+            padding: 16px 14px;
+        }
+
+        .recipe-title {
+            font-size: 17px;
+            font-weight: bold;
+            margin: 0 0 15px;
+            color: #2d3d32;
+        }
+
+        .recipe-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid #edf0eb;
+            padding-top: 12px;
+        }
+
+        .recipe-label {
+            font-size: 12px;
+            color: #8a948b;
+        }
+
+        .recipe-views {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #64806b;
+            font-size: 14px;
+        }
+
+        .recipe-views i {
+            font-size: 17px;
+        }
+
+        .logout-button {
+            border: 1px solid white;
+            color: white;
+        }
+
+        .logout-button:hover {
+            background-color: white;
+            color: #315c45;
+        }
+
+        @media (max-width: 576px) {
+            .navbar {
+                padding: 12px 15px;
+            }
+
+            .navbar-brand {
+                font-size: 16px;
+            }
+
+            .recipes-container {
+                padding: 25px 15px;
+            }
+
+            .page-title {
+                font-size: 25px;
+            }
+
+            .recipe-image {
+                height: 220px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand">
+        <div class="container-fluid">
+
+            <!-- Brand returns to dashboard -->
+            <a class="navbar-brand" href="{% url 'dashboard' %}">
+                <i class="bi bi-egg-fried me-2"></i>
+                Recipe Sharing Platform
+            </a>
+
+            <div class="d-flex align-items-center gap-2">
+
+                <!-- Navigation Dropdown -->
+                <div class="dropdown">
+
+                    <button
+                        class="btn menu-button"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        aria-label="Open navigation menu"
+                    >
+                        <i class="bi bi-list"></i>
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end">
+
+                        <li>
+                            <a class="dropdown-item"
+                               href="{% url 'dashboard' %}">
+                                <i class="bi bi-speedometer2 me-2"></i>
+                                Dashboard
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               href="{% url 'recipes' %}">
+                                <i class="bi bi-journal-text me-2"></i>
+                                Recipes
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               href="{% url 'reports' %}">
+                                <i class="bi bi-bar-chart me-2"></i>
+                                Reports
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               href="{% url 'users' %}">
+                                <i class="bi bi-people me-2"></i>
+                                Users
+                            </a>
+                        </li>
+
+                    </ul>
+                </div>
+
+                <!-- Logout -->
+                <form method="POST" action="{% url 'admin_logout' %}">
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="btn logout-button">
+                        <i class="bi bi-box-arrow-right me-1"></i>
+                        Logout
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    </nav>
+
+    <!-- All Recipes Page -->
+    <main class="recipes-container">
+
+        <h1 class="page-title">All Recipes</h1>
+
+        <p class="page-description">
+            Explore recipes shared by our community.
+        </p>
+
+        <!-- Search Bar -->
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+
+            <input
+                type="text"
+                id="recipeSearch"
+                placeholder="Search recipes or users..."
+                aria-label="Search recipes or users"
+            >
+        </div>
+
+        <!-- Recipe Cards -->
+        <div class="row g-4" id="recipeContainer">
+
+            {% for recipe in recipes %}
+
+                <div
+                    class="col-12 col-md-6 col-lg-4 recipe-item"
+                    data-title="{{ recipe.title|lower }}"
+                    data-username="{{ recipe.user.username|lower }}"
+                >
+
+                    <!-- Correct HTML detail-page URL -->
+                    <a
+                        href="{% url 'recipe_details' recipe.id %}"
+                        class="recipe-link"
+                    >
+
+                        <div class="recipe-card">
+
+                            <!-- Creator Information -->
+                            <div class="user-info">
+
+                                <img
+                                    src="https://i.pravatar.cc/100?u={{ recipe.user.username|urlencode }}"
+                                    alt="{{ recipe.user.username }} profile"
+                                    class="profile-image"
+                                >
+
+                                <p class="username">
+                                    {{ recipe.user.username }}
+                                </p>
+
+                            </div>
+
+                            <!-- Recipe Image -->
+                            {% if recipe.image %}
+
+                                <img
+                                    src="{{ recipe.image.url }}"
+                                    alt="{{ recipe.title }}"
+                                    class="recipe-image"
+                                >
+
+                            {% else %}
+
+                                <div class="recipe-image d-flex align-items-center justify-content-center bg-light">
+                                    <i class="bi bi-image fs-1 text-secondary"></i>
+                                </div>
+
+                            {% endif %}
+
+                            <!-- Recipe Title and View Count -->
+                            <div class="recipe-details">
+
+                                <h2 class="recipe-title">
+                                    {{ recipe.title }}
+                                </h2>
+
+                                <div class="recipe-footer">
+
+                                    <span class="recipe-label">
+                                        Recipe
+                                    </span>
+
+                                    <div class="recipe-views">
+                                        <i class="bi bi-eye"></i>
+
+                                        <span>
+                                            {{ recipe.view_count }} views
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+            {% empty %}
+
+                <div class="col-12" id="emptyRecipes">
+                    <div class="alert alert-light text-center">
+                        <i class="bi bi-journal-x fs-3"></i>
+
+                        <p class="mb-0 mt-2">
+                            No recipes are available yet.
+                        </p>
+                    </div>
+                </div>
+
+            {% endfor %}
+
+            <!-- No Search Matches -->
+            <div
+                class="col-12 text-center mt-4"
+                id="noSearchResults"
+                style="display: none;"
+            >
+                <div class="alert alert-light">
+                    No matching recipes or users found.
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Search Functionality -->
+    <script>
+        const searchInput = document.getElementById("recipeSearch");
+        const recipeItems = document.querySelectorAll(".recipe-item");
+        const noSearchResults = document.getElementById("noSearchResults");
+
+        searchInput.addEventListener("input", function () {
+            const searchValue = this.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            recipeItems.forEach(function (item) {
+                const title = item.dataset.title || "";
+                const username = item.dataset.username || "";
+
+                if (
+                    title.includes(searchValue) ||
+                    username.includes(searchValue)
+                ) {
+                    item.style.display = "";
+                    visibleCount++;
+                } else {
+                    item.style.display = "none";
+                }
+            });
+
+            if (visibleCount === 0 && recipeItems.length > 0) {
+                noSearchResults.style.display = "block";
+            } else {
+                noSearchResults.style.display = "none";
+            }
+        });
+    </script>
+
+</body>
+</html>
+
+
+
